@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>RAJ LIVE OI DASHBOARD</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body { font-family: Arial; background:#111; color:white; text-align:center;}
+.bull { color:lime; font-size:20px; font-weight:bold;}
+.bear { color:red; font-size:20px; font-weight:bold;}
+</style>
+</head>
+<body>
+
+<h2>NIFTY + BANKNIFTY LIVE SIGNAL</h2>
+<div id="output">Loading...</div>
+
+<script>
+async function fetchData(symbol){
+let res = await fetch("https://www.nseindia.com/api/option-chain-indices?symbol="+symbol);
+let data = await res.json();
+return data.records;
+}
+
+function signal(callOI, putOI){
+if(putOI > callOI) return "<div class='bull'>BULLISH</div>";
+if(callOI > putOI) return "<div class='bear'>BEARISH</div>";
+return "SIDEWAYS";
+}
+
+async function load(){
+try{
+let nifty = await fetchData("NIFTY");
+let bank = await fetchData("BANKNIFTY");
+
+let signalN = signal(nifty.ceTotOI, nifty.peTotOI);
+let signalB = signal(bank.ceTotOI, bank.peTotOI);
+
+document.getElementById("output").innerHTML =
+"<h3>NIFTY</h3>"+signalN+
+"<h3>BANKNIFTY</h3>"+signalB;
+
+}catch(e){
+document.getElementById("output").innerHTML="Waiting for NSE...";
+}
+}
+
+load();
+setInterval(load,60000);
+</script>
+
+</body>
+</html>
